@@ -503,6 +503,14 @@ class ASettingsViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun removeAllVpnProfiles() {
+        viewModelScope.launch {
+            val pkgs = _mobileVpnState.value.vpn.vpnApps.map { it.packageName }
+            emitFeedback(networkRepo.removeAllVpnProfiles(pkgs))
+            refreshMobileVpn()
+        }
+    }
+
     // ---- Apps ----
     fun refreshApps(includeSystem: Boolean = _appsState.value.includeSystem) {
         viewModelScope.launch {

@@ -40,7 +40,7 @@ object SettingsSearchIndex {
         SearchableSetting("airplane_mode", "Airplane Mode", "Network & Internet", "airplane flight mode radio off", Routes.MOBILE_VPN),
         SearchableSetting("apn_view", "Access Point Names (APN)", "Network & Internet", "apn carrier internet settings", Routes.MOBILE_VPN),
         SearchableSetting("data_usage", "App Data Usage", "Network & Internet", "data usage bytes per app network stats", Routes.MOBILE_VPN),
-        SearchableSetting("vpn_main", "VPN & Always-on VPN", "Network & Internet", "vpn wireguard openvpn always-on tun0 profiles", Routes.MOBILE_VPN),
+        SearchableSetting("vpn_main", "VPN, Always-on & Remove VPN Profiles", "Network & Internet", "vpn wireguard openvpn always-on tun0 profiles remove delete clear all", Routes.MOBILE_VPN),
         // Apps
         SearchableSetting("apps_all", "All Apps (User & System)", "Apps", "apps installed user system search sort size name", Routes.APPS),
         SearchableSetting("apps_manage", "Force Stop, Disable, Uninstall & Cache", "Apps", "force stop disable enable uninstall clear cache clear data storage", Routes.APPS),

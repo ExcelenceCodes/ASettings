@@ -116,7 +116,9 @@ sealed class RootCommand(val timeoutMs: Long = 4500L) {
     data class SetAirplaneMode(val enabled: Boolean) : RootCommand()
     data object QueryApns : RootCommand()
     data object ReadVpnStatus : RootCommand()
+    data object ListVpnProfiles : RootCommand()
     data class SetAlwaysOnVpn(val packageName: String?) : RootCommand()
+    data class RemoveAllVpnProfiles(val vpnAppPackages: List<String>) : RootCommand(8000L)
 
     // Apps
     data class ForceStopApp(val packageName: String) : RootCommand()
@@ -454,6 +456,12 @@ object RootCommandExecutor {
 
             is RootCommand.ReadVpnStatus -> BuiltCommand("settings get secure always_on_vpn_app; ip addr show tun0 2>/dev/null || true")
 
+            is RootCommand.ListVpnProfiles -> BuiltCommand(
+                "for d in /data/misc/vpn/user_0 /data/misc/vpn /data/misc/vpn/profiles /data/misc/keystore/user_0; do " +
+                    "[ -d \"\$d\" ] && ls -1 \"\$d\" 2>/dev/null | grep -E 'VPN_|LOCKDOWN_VPN' || true; " +
+                    "done"
+            )
+
             is RootCommand.SetAlwaysOnVpn -> {
                 if (cmd.packageName.isNullOrBlank()) {
                     BuiltCommand("settings delete secure always_on_vpn_app; settings put secure always_on_vpn_lockdown 0")
@@ -463,6 +471,31 @@ object RootCommandExecutor {
                     }
                     BuiltCommand("settings put secure always_on_vpn_app ${shellQuote(cmd.packageName)}")
                 }
+            }
+
+            is RootCommand.RemoveAllVpnProfiles -> {
+                val safePkgs = cmd.vpnAppPackages.filter { packageRegex.matches(it) && !ProtectedPackages.isProtected(it) }
+                val sb = StringBuilder()
+                // Clear always-on and lockdown VPN settings
+                sb.append("settings delete secure always_on_vpn_app; ")
+                sb.append("settings put secure always_on_vpn_lockdown 0; ")
+                sb.append("settings delete secure always_on_vpn_lockdown_whitelist; ")
+                // Remove built-in/legacy VPN profile files (strictly VPN_* / LOCKDOWN_VPN entries only)
+                sb.append("rm -f /data/misc/vpn/user_0/VPN_* /data/misc/vpn/user_0/LOCKDOWN_VPN ")
+                sb.append("/data/misc/vpn/VPN_* /data/misc/vpn/LOCKDOWN_VPN ")
+                sb.append("/data/misc/vpn/profiles/VPN_* /data/misc/keystore/user_0/*_VPN_* /data/misc/keystore/user_0/*_LOCKDOWN_VPN 2>/dev/null || true; ")
+                // Stop active tun/ppp VPN interfaces if present
+                sb.append("ip link set dev tun0 down 2>/dev/null || true; ")
+                sb.append("ip link set dev ppp0 down 2>/dev/null || true; ")
+                // Revoke VPN activation AppOps for installed VPN client apps
+                for (pkg in safePkgs) {
+                    val qPkg = shellQuote(pkg)
+                    sb.append("appops set $qPkg ACTIVATE_VPN default 2>/dev/null || true; ")
+                    sb.append("appops set $qPkg ACTIVATE_PLATFORM_VPN default 2>/dev/null || true; ")
+                    sb.append("am force-stop $qPkg 2>/dev/null || true; ")
+                }
+                sb.append("echo VPN_PROFILES_CLEARED")
+                BuiltCommand(sb.toString())
             }
 
             is RootCommand.ForceStopApp -> {

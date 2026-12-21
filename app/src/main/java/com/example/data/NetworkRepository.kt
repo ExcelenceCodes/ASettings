@@ -601,6 +601,8 @@ class NetworkRepository(private val context: Context) {
         }
         var alwaysOn = ""
 
+        var savedProfiles = emptyList<String>()
+
         if (RootCommandExecutor.isRootKnownAvailable()) {
             val out = RootCommandExecutor.execute(RootCommand.ReadVpnStatus).stdout
             val firstLine = out.lines().firstOrNull()?.trim().orEmpty()
@@ -611,6 +613,12 @@ class NetworkRepository(private val context: Context) {
                 isActive = true
                 iface = "tun0"
             }
+            val profOut = RootCommandExecutor.execute(RootCommand.ListVpnProfiles).stdout
+            savedProfiles = profOut.lines()
+                .map { it.trim() }
+                .filter { it.isNotBlank() }
+                .map { raw -> raw.substringAfter("VPN_").ifBlank { raw } }
+                .distinct()
         }
 
         val vpnIntent = Intent(VpnService.SERVICE_INTERFACE)
@@ -631,6 +639,7 @@ class NetworkRepository(private val context: Context) {
             isActive = isActive,
             interfaceName = iface,
             alwaysOnPackage = alwaysOn,
+            savedProfiles = savedProfiles,
             vpnApps = vpnApps
         )
     }
@@ -646,6 +655,23 @@ class NetworkRepository(private val context: Context) {
             ActionFeedback(
                 false,
                 res.readableError ?: "Changing Always-on VPN requires root or system VPN screen.",
+                Settings.ACTION_VPN_SETTINGS
+            )
+        }
+    }
+
+    suspend fun removeAllVpnProfiles(vpnAppPackages: List<String>): ActionFeedback = withContext(Dispatchers.IO) {
+        val res = RootCommandExecutor.execute(RootCommand.RemoveAllVpnProfiles(vpnAppPackages))
+        if (res.isSuccess) {
+            delay(350)
+            ActionFeedback(
+                true,
+                "Removed all built-in VPN profiles, cleared Always-on VPN, and reset VPN app authorizations."
+            )
+        } else {
+            ActionFeedback(
+                false,
+                res.readableError ?: "Removing VPN profiles requires Magisk root. Delete profiles manually in System VPN settings.",
                 Settings.ACTION_VPN_SETTINGS
             )
         }

@@ -118,6 +118,7 @@ data class VpnStatusInfo(
     val isActive: Boolean = false,
     val interfaceName: String = "",
     val alwaysOnPackage: String = "",
+    val savedProfiles: List<String> = emptyList(),
     val vpnApps: List<VpnAppItem> = emptyList()
 )
 
