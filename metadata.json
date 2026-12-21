@@ -1,0 +1,6 @@
+{
+  "name": "ASettings",
+  "description": "Fast, Material You system settings replacement for rooted Android 13 devices with Wi-Fi, Bluetooth, Hotspot, Mobile Network, VPN, Apps, Permissions, Security, Device telemetry, Glance widgets, and Quick Settings tiles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

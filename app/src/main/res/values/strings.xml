@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">ASettings</string>
+    <string name="search_settings_hint">Search settings</string>
+    <string name="root_unavailable_title">Root unavailable</string>
+    <string name="root_unavailable_desc">Magisk su was not detected or was denied. Standard Android controls remain active; privileged controls are disabled.</string>
+    <string name="action_fix">Fix</string>
+    <string name="action_open_system_settings">System Settings</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_confirm">Confirm</string>
+    <string name="action_save">Save</string>
+    <string name="action_done">Done</string>
+
+    <!-- Quick Settings Tiles -->
+    <string name="tile_wifi">ASettings Wi-Fi</string>
+    <string name="tile_bluetooth">ASettings BT</string>
+    <string name="tile_hotspot">ASettings Hotspot</string>
+    <string name="tile_mobile_data">ASettings Data</string>
+
+    <!-- Glance Widgets -->
+    <string name="widget_wifi_label">ASettings Wi-Fi</string>
+    <string name="widget_bluetooth_label">ASettings Bluetooth</string>
+    <string name="widget_hotspot_label">ASettings Hotspot</string>
+    <string name="widget_mobile_data_label">ASettings Mobile Data</string>
+    <string name="widget_battery_label">ASettings Battery</string>
+    <string name="widget_network_speed_label">ASettings Network</string>
+    <string name="widget_dashboard_label">ASettings Dashboard</string>
+    <string name="widget_compact_desc">Quick status and toggle control</string>
+    <string name="widget_dashboard_desc">Combined Wi-Fi, Bluetooth, Hotspot, Data, and Battery dashboard</string>
+</resources>
